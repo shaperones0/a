@@ -151,7 +151,6 @@ button, summary, select { cursor: pointer; }
 }
 
 .article-header p {
-  max-width: 40ch;
   margin: 0.9rem auto 0;
   color: var(--muted);
   font-size: 1.035rem;
@@ -166,7 +165,7 @@ button, summary, select { cursor: pointer; }
 .article-body h2 {
   margin: 2.5rem 0 1rem;
   font-size: 1.45rem;
-  font-weight: 500;
+  font-weight: normal;
   line-height: 1.35;
   text-align: center;
   text-decoration: underline;

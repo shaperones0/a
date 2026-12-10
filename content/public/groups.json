@@ -8,7 +8,14 @@
         "id": "examples",
         "title": "Примеры / Examples",
         "articles": ["reading-code-ru", "following-a-program"]
-      },
+      }
+    ]
+  },
+  {
+    "id": "inj-cols",
+    "title": "Коллоквиумы",
+    "lang": "ru",
+    "chapters": [
       {
         "id": "inj_col3",
         "title": "Коллоквиум 3",
