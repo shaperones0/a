@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { youtubeIdPattern } from "./lib/video.mjs";
 
 const identifier = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const slugPattern = /^[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}]*(?:-[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}]*)*$/u;
@@ -23,9 +24,13 @@ const articles = defineCollection({
     }, "Use a valid BCP 47 language tag."),
     summary: z.string().trim().min(1).optional(),
     socialImage: z.string().trim().min(1).optional(),
-    layout: z.literal("article").default("article"),
+    layout: z.enum(["article", "video"]).default("article"),
+    video: z.object({ youtubeId: z.string().regex(youtubeIdPattern) }).optional(),
     visibility: z.literal("public").default("public"),
-  }),
+  }).refine(
+    ({ layout, video }) => (layout === "video") === (video !== undefined),
+    { path: ["video"], message: "Use video.youtubeId together with layout: video." },
+  ),
 });
 
 export const collections = { articles };

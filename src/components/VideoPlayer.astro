@@ -1,0 +1,48 @@
+---
+import { labelsFor } from "../lib/site";
+import { youtubeWatchUrl } from "../lib/video.mjs";
+
+interface Props {
+  youtubeId: string;
+  lang: string;
+  title: string;
+}
+
+const { youtubeId, lang, title } = Astro.props;
+const labels = labelsFor(lang);
+---
+
+<section
+  class="video-panel"
+  aria-label={labels.video}
+  data-video-panel
+  data-video-id={youtubeId}
+  data-video-title={title}
+  data-loading={labels.loadingVideo}
+  data-error={labels.videoError}
+  data-retry={labels.retryVideo}
+  data-show={labels.showVideo}
+  data-hide={labels.hideVideo}
+>
+  <button class="video-collapse" type="button" aria-controls="lecture-player" aria-expanded="true" data-video-toggle hidden>
+    {labels.hideVideo}
+  </button>
+  <div id="lecture-player" class="video-panel-content" data-video-content>
+    <div class="video-frame" data-video-frame hidden>
+      <div class="video-host" data-video-host></div>
+      <div class="video-placeholder" data-video-placeholder>
+        <button type="button" class="video-load" data-video-load>{labels.loadVideo}</button>
+      </div>
+    </div>
+    <p class="video-status" role="status" data-video-status></p>
+    <a class="video-watch-link" href={youtubeWatchUrl(youtubeId)}>{labels.watchOnYouTube}</a>
+  </div>
+</section>
+
+<script>
+  import { connectVideoPlayer } from "../lib/video-player";
+
+  for (const panel of document.querySelectorAll<HTMLElement>("[data-video-panel]")) {
+    connectVideoPlayer(panel);
+  }
+</script>

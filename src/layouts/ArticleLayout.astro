@@ -3,6 +3,7 @@ import type { MarkdownHeading } from "astro";
 import GroupNav from "../components/GroupNav.astro";
 import MobileRail from "../components/MobileRail.astro";
 import TableOfContents from "../components/TableOfContents.astro";
+import VideoPlayer from "../components/VideoPlayer.astro";
 import type { Article, Group } from "../lib/library";
 import { articlePath, labelsFor } from "../lib/site";
 import SiteLayout from "./SiteLayout.astro";
@@ -15,6 +16,7 @@ interface Props {
 
 const { article, group, headings } = Astro.props;
 const { id, title, slug, lang, summary, socialImage } = article.data;
+const video = article.data.video;
 const labels = labelsFor(lang);
 const entries = group?.chapters.flatMap((chapter) => chapter.articles) ?? [];
 const index = entries.findIndex(({ data }) => data.id === id);
@@ -36,10 +38,20 @@ const contents = headings.filter(({ depth }) => depth > 1);
       </MobileRail>
     )}
   </div>
-  <div class="reading-layout">
+  <div class:list={["reading-layout", { "reading-layout--video": video }]}>
     {group && (
       <aside class="article-rail group-rail">
         <GroupNav label={labels.navigation} currentId={id} group={group} />
+      </aside>
+    )}
+    {video && (
+      <aside class="article-rail video-rail">
+        <VideoPlayer youtubeId={video.youtubeId} lang={lang} title={title} />
+        {contents.length > 0 && (
+          <div class="video-toc">
+            <TableOfContents headings={contents} label={labels.contents} />
+          </div>
+        )}
       </aside>
     )}
     <main id="main-content" tabindex="-1">
@@ -69,7 +81,7 @@ const contents = headings.filter(({ depth }) => depth > 1);
         </nav>
       )}
     </main>
-    {contents.length > 0 && (
+    {!video && contents.length > 0 && (
       <aside class="article-rail toc-rail">
         <TableOfContents headings={contents} label={labels.contents} />
       </aside>

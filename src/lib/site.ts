@@ -21,6 +21,14 @@ const english = {
   previous: "Previous article",
   next: "Next article",
   neighbors: "More in this group",
+  video: "Lecture video",
+  loadVideo: "Load video",
+  loadingVideo: "Loading video…",
+  videoError: "The video couldn't load here.",
+  retryVideo: "Try again",
+  watchOnYouTube: "Watch on YouTube",
+  hideVideo: "Hide video",
+  showVideo: "Show video",
 };
 
 const russian: typeof english = {
@@ -36,6 +44,14 @@ const russian: typeof english = {
   previous: "Предыдущая статья",
   next: "Следующая статья",
   neighbors: "Другие статьи раздела",
+  video: "Видео лекции",
+  loadVideo: "Загрузить видео",
+  loadingVideo: "Видео загружается…",
+  videoError: "Не удалось загрузить видео.",
+  retryVideo: "Повторить попытку",
+  watchOnYouTube: "Смотреть на YouTube",
+  hideVideo: "Свернуть видео",
+  showVideo: "Показать видео",
 };
 
 export function labelsFor(language: string) {
