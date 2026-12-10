@@ -52,6 +52,7 @@ function build() {
     mkdirSync(licenses);
     copyFileSync(join(root, "node_modules", "@fontsource-variable", "literata", "LICENSE"), join(licenses, "Literata-OFL.txt"));
     copyFileSync(join(root, "node_modules", "@lucide", "astro", "LICENSE"), join(licenses, "Lucide.txt"));
+    copyFileSync(join(root, "node_modules", "beautiful-mermaid", "LICENSE"), join(licenses, "Beautiful-Mermaid.txt"));
     validate(candidate);
     verifyPath(candidate);
 
