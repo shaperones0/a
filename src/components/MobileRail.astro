@@ -13,7 +13,7 @@ const { id, label, close, side } = Astro.props;
 ---
 
 <div class:list={["mobile-rail", side]} data-mobile-rail>
-  <button class="rail-trigger" type="button" aria-label={label} aria-haspopup="dialog" aria-controls={id} hidden data-open-rail>
+  <button class:list={["rail-trigger", { "article-edge-tab": side === "right" }]} type="button" aria-label={label} aria-haspopup="dialog" aria-controls={id} hidden data-open-rail>
     {side === "right" ? <ListTree size={18} aria-hidden="true" /> : label}
   </button>
   <details data-rail-fallback>

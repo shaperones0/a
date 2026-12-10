@@ -1,0 +1,46 @@
+---
+import PanelRight from "@lucide/astro/icons/panel-right";
+
+interface Props {
+  label: string;
+  mode: "auto" | "always";
+}
+
+const { label, mode } = Astro.props;
+---
+
+<div class="article-minimap" data-article-minimap={mode} hidden>
+  <button
+    type="button"
+    class="article-edge-tab minimap-tab"
+    data-minimap-trigger
+    aria-label={label}
+    aria-controls="article-minimap-track"
+    aria-expanded="false"
+  >
+    <PanelRight size={17} aria-hidden="true" />
+  </button>
+  <div
+    id="article-minimap-track"
+    class="minimap-track"
+    data-minimap-track
+    role="slider"
+    tabindex="0"
+    aria-label={label}
+    aria-orientation="vertical"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+  >
+    <canvas aria-hidden="true"></canvas>
+    <span class="minimap-viewport" data-minimap-viewport aria-hidden="true"></span>
+  </div>
+</div>
+
+<script>
+  import { connectArticleMinimap } from "../lib/article-minimap";
+
+  for (const map of document.querySelectorAll<HTMLElement>("[data-article-minimap]")) {
+    connectArticleMinimap(map);
+  }
+</script>

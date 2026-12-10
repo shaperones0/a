@@ -1,5 +1,6 @@
 ---
 import type { MarkdownHeading } from "astro";
+import ArticleMinimap from "../components/ArticleMinimap.astro";
 import CodeCopy from "../components/CodeCopy.astro";
 import GroupNav from "../components/GroupNav.astro";
 import MobileRail from "../components/MobileRail.astro";
@@ -83,6 +84,7 @@ const contents = headings.filter(({ depth }) => depth > 1);
         </nav>
       )}
     </main>
+    {article.data.minimap !== "never" && <ArticleMinimap label={labels.minimap} mode={article.data.minimap} />}
     {!video && contents.length > 0 && (
       <aside class="article-rail toc-rail">
         <TableOfContents headings={contents} label={labels.contents} />

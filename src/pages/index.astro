@@ -5,6 +5,14 @@ import { getLibrary } from "../lib/library";
 import { sitePath } from "../lib/site";
 
 const { groups, ungrouped } = await getLibrary();
+const listedGroups = groups.map((group) => ({
+  ...group,
+  chapters: group.chapters.map((chapter) => ({
+    ...chapter,
+    articles: chapter.articles.filter(({ data }) => !data.unlisted),
+  })).filter((chapter) => chapter.articles.length > 0),
+})).filter((group) => group.chapters.length > 0);
+const listedUngrouped = ungrouped.filter(({ data }) => !data.unlisted);
 ---
 
 <SiteLayout title="Articles" description="Articles and worked examples." path={sitePath()}>
@@ -12,7 +20,7 @@ const { groups, ungrouped } = await getLibrary();
     <header class="library-header">
       <h1>Articles</h1>
     </header>
-    {groups.map((group) => (
+    {listedGroups.map((group) => (
       <section class="library-group">
         <h2 lang={group.lang}>{group.title}</h2>
         {group.chapters.map((chapter) => (
@@ -23,6 +31,6 @@ const { groups, ungrouped } = await getLibrary();
         ))}
       </section>
     ))}
-    {ungrouped.length > 0 && <ArticleList articles={ungrouped} />}
+    {listedUngrouped.length > 0 && <ArticleList articles={listedUngrouped} />}
   </main>
 </SiteLayout>

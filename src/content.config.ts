@@ -27,6 +27,8 @@ const articles = defineCollection({
     layout: z.enum(["article", "video"]).default("article"),
     video: z.object({ youtubeId: z.string().regex(youtubeIdPattern) }).optional(),
     visibility: z.literal("public").default("public"),
+    unlisted: z.boolean().default(false),
+    minimap: z.enum(["auto", "always", "never"]).default("auto"),
   }).refine(
     ({ layout, video }) => (layout === "video") === (video !== undefined),
     { path: ["video"], message: "Use video.youtubeId together with layout: video." },
