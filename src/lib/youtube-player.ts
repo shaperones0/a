@@ -1,14 +1,11 @@
 export interface YouTubePlayer {
   getCurrentTime(): number;
   getPlayerState(): number;
-  getIframe(): HTMLIFrameElement;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
   destroy(): void;
 }
 
 interface PlayerOptions {
-  videoId: string;
-  playerVars: { origin: string; playsinline: number };
   events: {
     onReady: (event: { target: YouTubePlayer }) => void;
     onStateChange: () => void;
@@ -16,7 +13,21 @@ interface PlayerOptions {
   };
 }
 
-type PlayerConstructor = new (element: HTMLElement, options: PlayerOptions) => YouTubePlayer;
+type PlayerConstructor = new (iframe: HTMLIFrameElement, options: PlayerOptions) => YouTubePlayer;
+
+export function createYouTubeFrame(videoId: string, title: string) {
+  const url = new URL(`https://www.youtube-nocookie.com/embed/${videoId}`);
+  url.searchParams.set("enablejsapi", "1");
+  url.searchParams.set("origin", location.origin);
+  url.searchParams.set("playsinline", "1");
+
+  const iframe = document.createElement("iframe");
+  iframe.title = title;
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  iframe.allowFullscreen = true;
+  iframe.src = url.href;
+  return iframe;
+}
 
 const youtube = window as Window & {
   YT?: { Player?: PlayerConstructor };

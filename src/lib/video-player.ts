@@ -1,4 +1,4 @@
-import { loadYouTubeApi, type YouTubePlayer } from "./youtube-player";
+import { createYouTubeFrame, loadYouTubeApi, type YouTubePlayer } from "./youtube-player";
 
 // YouTube IFrame Player API state codes.
 const PLAYING = 1;
@@ -11,11 +11,12 @@ export function connectVideoPlayer(panel: HTMLElement) {
   const frame = panel.querySelector<HTMLElement>("[data-video-frame]");
   const placeholder = panel.querySelector<HTMLElement>("[data-video-placeholder]");
   const load = panel.querySelector<HTMLButtonElement>("[data-video-load]");
+  const reload = panel.querySelector<HTMLButtonElement>("[data-video-reload]");
   const toggle = panel.querySelector<HTMLButtonElement>("[data-video-toggle]");
   const status = panel.querySelector<HTMLElement>("[data-video-status]");
   const content = panel.querySelector<HTMLElement>("[data-video-content]");
   const videoId = panel.dataset.videoId;
-  if (!layout || !host || !frame || !placeholder || !load || !toggle || !status || !content || !videoId) return;
+  if (!layout || !host || !frame || !placeholder || !load || !reload || !toggle || !status || !content || !videoId) return;
 
   const narrow = matchMedia("(max-width: 62rem)");
   const cues = [...layout.querySelectorAll<HTMLElement>("[data-video-start]")]
@@ -32,7 +33,7 @@ export function connectVideoPlayer(panel: HTMLElement) {
   let playbackTimer: number | undefined;
   let readyTimer: number | undefined;
   let generation = 0;
-  let state: "idle" | "loading" | "ready" | "error" = "idle";
+  let connected = false;
   let collapsed = false;
 
   function highlight(seconds: number) {
@@ -46,7 +47,7 @@ export function connectVideoPlayer(panel: HTMLElement) {
   }
 
   function readTime() {
-    if (state !== "ready" || !player) return;
+    if (!connected || !player) return;
     const seconds = player.getCurrentTime();
     if (!Number.isFinite(seconds)) return;
     if (seek && Math.abs(seek.seconds - seconds) > 0.75 && performance.now() < seek.expires) return;
@@ -56,7 +57,7 @@ export function connectVideoPlayer(panel: HTMLElement) {
 
   const updatePlayback = () => {
     window.clearInterval(playbackTimer);
-    if (state !== "ready" || !player || document.hidden || !cues.length) return;
+    if (!connected || !player || document.hidden || !cues.length) return;
 
     const playback = player.getPlayerState();
     readTime();
@@ -66,23 +67,15 @@ export function connectVideoPlayer(panel: HTMLElement) {
     }
   };
 
-  const fail = (attempt: number) => {
+  const showError = (attempt: number, message: string | undefined) => {
     if (attempt !== generation) return;
-    generation += 1;
-    state = "error";
+    connected = false;
     window.clearTimeout(readyTimer);
     window.clearInterval(playbackTimer);
-    const restoreFocus = host.contains(document.activeElement) || document.activeElement === load;
-    player?.destroy();
-    player = undefined;
-    host.replaceChildren();
     seek = undefined;
     highlight(-1);
-    placeholder.hidden = false;
-    load.removeAttribute("aria-disabled");
-    load.textContent = panel.dataset.retry ?? "";
-    status.textContent = panel.dataset.error ?? "";
-    if (restoreFocus && !content.hidden) load.focus({ preventScroll: true });
+    status.textContent = message ?? "";
+    reload.hidden = false;
   };
 
   const applyCollapse = () => {
@@ -108,49 +101,67 @@ export function connectVideoPlayer(panel: HTMLElement) {
   narrow.addEventListener("change", applyCollapse);
   document.addEventListener("visibilitychange", updatePlayback);
 
-  load.addEventListener("click", async () => {
-    if (state === "loading" || state === "ready") return;
+  const showPlayer = () => {
     const attempt = ++generation;
-    state = "loading";
-    load.setAttribute("aria-disabled", "true");
-    status.textContent = panel.dataset.loading ?? "";
+    window.clearTimeout(readyTimer);
+    window.clearInterval(playbackTimer);
+    connected = false;
+    seek = undefined;
+    highlight(-1);
+    player?.destroy();
+    player = undefined;
+    const focusPlayer = document.activeElement === load || document.activeElement === reload;
+    const iframe = createYouTubeFrame(videoId, panel.dataset.videoTitle ?? "");
+    const syncError = () => showError(attempt, panel.dataset.syncError);
+    // An iframe can still contain an initial document or a browser-supplied placeholder.
+    const canConnect = () => iframe.isConnected && !iframe.hasAttribute("srcdoc") && iframe.contentDocument === null;
 
-    try {
-      const Player = await loadYouTubeApi();
-      const mount = document.createElement("div");
-      host.replaceChildren(mount);
-      readyTimer = window.setTimeout(() => fail(attempt), 12_000);
-      const instance = new Player(mount, {
-        videoId,
-        playerVars: { origin: location.origin, playsinline: 1 },
-        events: {
-          onReady: ({ target }) => {
-            if (attempt !== generation) return;
-            window.clearTimeout(readyTimer);
-            player = target;
-            state = "ready";
-            const iframe = target.getIframe();
-            iframe.title = panel.dataset.videoTitle ?? "";
-            if (document.activeElement === load && !content.hidden) iframe.focus({ preventScroll: true });
-            placeholder.hidden = true;
-            status.textContent = "";
+    const connect = async () => {
+      if (!canConnect()) return;
+      iframe.removeEventListener("load", connect);
+      try {
+        const Player = await loadYouTubeApi();
+        if (attempt !== generation) return;
+        if (!canConnect()) {
+          syncError();
+          return;
+        }
+        player = new Player(iframe, {
+          events: {
+            onReady: ({ target }) => {
+              if (attempt !== generation) return;
+              window.clearTimeout(readyTimer);
+              player = target;
+              connected = true;
+              status.textContent = "";
+              reload.hidden = true;
+              updatePlayback();
+            },
+            onStateChange: () => {
+              if (attempt === generation) updatePlayback();
+            },
+            onError: () => showError(attempt, panel.dataset.error),
           },
-          onStateChange: () => {
-            if (attempt === generation) updatePlayback();
-          },
-          onError: () => fail(attempt),
-        },
-      });
-      if (attempt === generation) player = instance;
-      else instance.destroy();
-    } catch {
-      fail(attempt);
-    }
-  });
+        });
+      } catch {
+        syncError();
+      }
+    };
+
+    status.textContent = "";
+    reload.hidden = true;
+    iframe.addEventListener("load", connect);
+    readyTimer = window.setTimeout(syncError, 15_000);
+    host.replaceChildren(iframe);
+    placeholder.hidden = true;
+    if (focusPlayer && !content.hidden) iframe.focus({ preventScroll: true });
+  };
+  load.addEventListener("click", showPlayer, { once: true });
+  reload.addEventListener("click", showPlayer);
 
   for (const { link, seconds } of cues) {
     link?.addEventListener("click", (event) => {
-      if (state !== "ready" || !player || event.button !== 0 ||
+      if (!connected || !player || event.button !== 0 ||
           event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
       seek = { seconds, expires: performance.now() + 1500 };

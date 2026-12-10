@@ -18,9 +18,8 @@ const labels = labelsFor(lang);
   data-video-panel
   data-video-id={youtubeId}
   data-video-title={title}
-  data-loading={labels.loadingVideo}
   data-error={labels.videoError}
-  data-retry={labels.retryVideo}
+  data-sync-error={labels.videoSyncError}
   data-show={labels.showVideo}
   data-hide={labels.hideVideo}
 >
@@ -35,7 +34,10 @@ const labels = labelsFor(lang);
       </div>
     </div>
     <p class="video-status" role="status" data-video-status></p>
-    <a class="video-watch-link" href={youtubeWatchUrl(youtubeId)}>{labels.watchOnYouTube}</a>
+    <div class="video-actions">
+      <a href={youtubeWatchUrl(youtubeId)}>{labels.watchOnYouTube}</a>
+      <button class="video-reload" type="button" data-video-reload hidden>{labels.reloadVideo}</button>
+    </div>
   </div>
 </section>
 
