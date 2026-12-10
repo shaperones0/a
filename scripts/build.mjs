@@ -51,6 +51,7 @@ function build() {
     const licenses = join(candidate, "licenses");
     mkdirSync(licenses);
     copyFileSync(join(root, "node_modules", "@fontsource-variable", "literata", "LICENSE"), join(licenses, "Literata-OFL.txt"));
+    copyFileSync(join(root, "node_modules", "@lucide", "astro", "LICENSE"), join(licenses, "Lucide.txt"));
     validate(candidate);
     verifyPath(candidate);
 

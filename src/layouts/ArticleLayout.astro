@@ -1,5 +1,6 @@
 ---
 import type { MarkdownHeading } from "astro";
+import CodeCopy from "../components/CodeCopy.astro";
 import GroupNav from "../components/GroupNav.astro";
 import MobileRail from "../components/MobileRail.astro";
 import TableOfContents from "../components/TableOfContents.astro";
@@ -63,6 +64,7 @@ const contents = headings.filter(({ depth }) => depth > 1);
         <div class="article-body">
           <slot />
         </div>
+        <CodeCopy {lang} />
       </article>
       {(previous || next) && (
         <nav class="article-neighbors" aria-label={labels.neighbors}>

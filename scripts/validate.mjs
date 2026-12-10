@@ -26,7 +26,7 @@ export function validate(directory) {
   const documents = new Map();
   const references = [];
 
-  for (const required of ["index.html", "404.html", ".nojekyll", "licenses/Literata-OFL.txt"]) {
+  for (const required of ["index.html", "404.html", ".nojekyll", "licenses/Literata-OFL.txt", "licenses/Lucide.txt"]) {
     if (!files.has(required)) errors.push(`Missing release file: ${required}`);
   }
 

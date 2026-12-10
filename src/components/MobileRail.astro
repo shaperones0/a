@@ -1,4 +1,7 @@
 ---
+import ListTree from "@lucide/astro/icons/list-tree";
+import X from "@lucide/astro/icons/x";
+
 interface Props {
   id: string;
   label: string;
@@ -10,14 +13,18 @@ const { id, label, close, side } = Astro.props;
 ---
 
 <div class:list={["mobile-rail", side]} data-mobile-rail>
-  <button type="button" aria-haspopup="dialog" aria-controls={id} hidden data-open-rail>{label}</button>
+  <button class="rail-trigger" type="button" aria-label={label} aria-haspopup="dialog" aria-controls={id} hidden data-open-rail>
+    {side === "right" ? <ListTree size={18} aria-hidden="true" /> : label}
+  </button>
   <details data-rail-fallback>
     <summary>{label}</summary>
     <div class="rail-fallback-content" data-rail-content><slot /></div>
   </details>
   <dialog id={id} class:list={["rail-dialog", side]} aria-label={label}>
     <form method="dialog">
-      <button type="submit" autofocus>{close}</button>
+      <button class="rail-close" type="submit" aria-label={close} autofocus>
+        <X size={20} aria-hidden="true" />
+      </button>
     </form>
   </dialog>
 </div>
@@ -53,6 +60,20 @@ const { id, label, close, side } = Astro.props;
     narrow.addEventListener("change", () => {
       if (!narrow.matches && dialog.open) dialog.close();
     });
+
+    let touchStart: Touch | undefined;
+    dialog.addEventListener("touchstart", (event) => {
+      touchStart = event.touches.length === 1 ? event.touches[0] : undefined;
+    }, { passive: true });
+    dialog.addEventListener("touchcancel", () => { touchStart = undefined; }, { passive: true });
+    dialog.addEventListener("touchend", (event) => {
+      const start = touchStart;
+      touchStart = undefined;
+      const end = event.changedTouches[0];
+      if (!start || !end || end.identifier !== start.identifier || !dialog.open) return;
+      const towardEdge = (end.clientX - start.clientX) * (rail.classList.contains("right") ? 1 : -1);
+      if (towardEdge >= 56 && towardEdge > Math.abs(end.clientY - start.clientY) * 1.4) dialog.close();
+    }, { passive: true });
 
     for (const link of dialog.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
       link.addEventListener("click", () => {

@@ -1,4 +1,6 @@
 ---
+import Moon from "@lucide/astro/icons/moon";
+import Sun from "@lucide/astro/icons/sun";
 import "@fontsource-variable/literata/standard.css";
 import "@fontsource-variable/literata/standard-italic.css";
 import "../styles/site.css";
@@ -40,12 +42,14 @@ const image = socialImage && new URL(socialImage, new URL(sitePath(), Astro.site
       </>
     )}
     <script is:inline>
+      let theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       try {
-        const theme = localStorage.getItem("a:theme");
-        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+        const saved = localStorage.getItem("a:theme");
+        if (saved === "light" || saved === "dark") theme = saved;
       } catch {
-        // The system preference still applies when storage is unavailable.
+        // Use the system preference when storage is unavailable.
       }
+      document.documentElement.dataset.theme = theme;
     </script>
   </head>
   <body>
@@ -56,32 +60,27 @@ const image = socialImage && new URL(socialImage, new URL(sitePath(), Astro.site
         <a class="site-library-link" href={sitePath()} aria-current={path === sitePath() ? "page" : undefined}>
           {labels.articles}
         </a>
-        <label class="theme-setting" hidden>
-          <span>{labels.theme}</span>
-          <select aria-label={labels.theme} data-theme-select>
-            <option value="system">{labels.system}</option>
-            <option value="light">{labels.light}</option>
-            <option value="dark">{labels.dark}</option>
-          </select>
-        </label>
+        <button class="theme-toggle" type="button" aria-label={labels.darkMode} aria-pressed="false" data-theme-toggle hidden>
+          <Sun class="theme-sun" size={18} aria-hidden="true" />
+          <Moon class="theme-moon" size={18} aria-hidden="true" />
+        </button>
       </div>
     </header>
     <slot />
     <script>
-      const themeSelect = document.querySelector<HTMLSelectElement>("[data-theme-select]");
+      const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
 
-      if (themeSelect) {
+      if (toggle) {
         const root = document.documentElement;
-        themeSelect.value = root.dataset.theme ?? "system";
-        themeSelect.closest("label")!.hidden = false;
-        themeSelect.addEventListener("change", () => {
-          const theme = themeSelect.value;
-          if (theme === "system") delete root.dataset.theme;
-          else root.dataset.theme = theme;
+        toggle.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+        toggle.hidden = false;
+        toggle.addEventListener("click", () => {
+          const theme = root.dataset.theme === "dark" ? "light" : "dark";
+          root.dataset.theme = theme;
+          toggle.setAttribute("aria-pressed", String(theme === "dark"));
 
           try {
-            if (theme === "system") localStorage.removeItem("a:theme");
-            else localStorage.setItem("a:theme", theme);
+            localStorage.setItem("a:theme", theme);
           } catch {
             // The chosen theme applies to the current page even without storage.
           }

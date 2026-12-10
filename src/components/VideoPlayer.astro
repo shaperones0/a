@@ -1,4 +1,5 @@
 ---
+import Play from "@lucide/astro/icons/play";
 import { labelsFor } from "../lib/site";
 import { youtubeWatchUrl } from "../lib/video.mjs";
 
@@ -23,21 +24,24 @@ const labels = labelsFor(lang);
   data-show={labels.showVideo}
   data-hide={labels.hideVideo}
 >
-  <button class="video-collapse" type="button" aria-controls="lecture-player" aria-expanded="true" data-video-toggle hidden>
-    {labels.hideVideo}
-  </button>
   <div id="lecture-player" class="video-panel-content" data-video-content>
     <div class="video-frame" data-video-frame hidden>
       <div class="video-host" data-video-host></div>
       <div class="video-placeholder" data-video-placeholder>
-        <button type="button" class="video-load" data-video-load>{labels.loadVideo}</button>
+        <button type="button" class="video-load" data-video-load>
+          <Play size={15} aria-hidden="true" />
+          {labels.loadVideo}
+        </button>
       </div>
     </div>
     <p class="video-status" role="status" data-video-status></p>
-    <div class="video-actions">
-      <a href={youtubeWatchUrl(youtubeId)}>{labels.watchOnYouTube}</a>
-      <button class="video-reload" type="button" data-video-reload hidden>{labels.reloadVideo}</button>
-    </div>
+    <button class="video-reload" type="button" data-video-reload hidden>{labels.reloadVideo}</button>
+  </div>
+  <div class="video-actions">
+    <a href={youtubeWatchUrl(youtubeId)}>{labels.watchOnYouTube}</a>
+    <button class="video-collapse" type="button" aria-controls="lecture-player" aria-expanded="true" data-video-toggle hidden>
+      {labels.hideVideo}
+    </button>
   </div>
 </section>
 

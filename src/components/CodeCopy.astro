@@ -1,0 +1,49 @@
+---
+import Check from "@lucide/astro/icons/check";
+import Copy from "@lucide/astro/icons/copy";
+import { labelsFor } from "../lib/site";
+
+const { lang } = Astro.props as { lang: string };
+const labels = labelsFor(lang);
+---
+
+<template data-code-copy>
+  <button class="code-copy" type="button" aria-label={labels.copyCode} title={labels.copyCode}>
+    <Copy class="code-copy-default" size={16} aria-hidden="true" />
+    <Check class="code-copy-success" size={16} aria-hidden="true" />
+  </button>
+</template>
+<span class="code-copy-status" role="status" data-copied={labels.codeCopied} data-error={labels.copyError}></span>
+
+<script>
+  for (const article of document.querySelectorAll("article")) {
+    const template = article.querySelector<HTMLTemplateElement>("[data-code-copy]");
+    const control = template?.content.querySelector("button");
+    const status = article.querySelector<HTMLElement>(".code-copy-status");
+    if (!control || !status) continue;
+
+    for (const block of article.querySelectorAll<HTMLPreElement>(".article-body pre")) {
+      const code = block.querySelector(":scope > code");
+      if (!code) continue;
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "code-block";
+      const button = control.cloneNode(true) as HTMLButtonElement;
+      block.replaceWith(wrapper);
+      wrapper.append(block, button);
+
+      let feedbackTimer: number | undefined;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent ?? "");
+          status.textContent = status.dataset.copied ?? "";
+          button.setAttribute("data-copied", "");
+          window.clearTimeout(feedbackTimer);
+          feedbackTimer = window.setTimeout(() => button.removeAttribute("data-copied"), 1200);
+        } catch {
+          status.textContent = status.dataset.error ?? "";
+        }
+      });
+    }
+  }
+</script>
