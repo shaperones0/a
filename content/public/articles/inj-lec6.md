@@ -3,6 +3,7 @@ id: inj-lec6-architecture
 slug: inj-lec6-architecture
 title: 6. Архитектура IT-систем
 lang: ru
+unlisted: true
 summary: "Уровни архитектуры предприятия и ИТ-решения, связь бизнес-процессов с данными, приложениями, интеграцией и инфраструктурой."
 layout: video
 video:
