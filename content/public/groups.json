@@ -1,0 +1,14 @@
+[
+  {
+    "id": "reading-code",
+    "title": "Чтение кода",
+    "lang": "ru",
+    "chapters": [
+      {
+        "id": "examples",
+        "title": "Примеры / Examples",
+        "articles": ["reading-code-ru", "following-a-program"]
+      }
+    ]
+  }
+]

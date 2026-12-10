@@ -1,0 +1,13 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { sitePath } from "../lib/site";
+---
+
+<SiteLayout title="Page not found">
+  <main id="main-content" class="library" tabindex="-1">
+    <header class="library-header">
+      <h1>Page not found</h1>
+    </header>
+    <p><a href={sitePath()}>Browse articles</a></p>
+  </main>
+</SiteLayout>

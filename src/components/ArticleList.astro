@@ -1,0 +1,19 @@
+---
+import type { Article } from "../lib/library";
+import { articlePath } from "../lib/site";
+
+interface Props {
+  articles: Article[];
+}
+
+const { articles } = Astro.props;
+---
+
+<ul class="article-list">
+  {articles.map(({ data }) => (
+    <li lang={data.lang}>
+      <a href={articlePath(data.slug)}>{data.title}</a>
+      {data.summary && <p>{data.summary}</p>}
+    </li>
+  ))}
+</ul>

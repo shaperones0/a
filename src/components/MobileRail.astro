@@ -1,0 +1,65 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  close: string;
+  side: "left" | "right";
+}
+
+const { id, label, close, side } = Astro.props;
+---
+
+<div class:list={["mobile-rail", side]} data-mobile-rail>
+  <button type="button" aria-haspopup="dialog" aria-controls={id} hidden data-open-rail>{label}</button>
+  <details data-rail-fallback>
+    <summary>{label}</summary>
+    <div class="rail-fallback-content" data-rail-content><slot /></div>
+  </details>
+  <dialog id={id} class:list={["rail-dialog", side]} aria-label={label}>
+    <form method="dialog">
+      <button type="submit" autofocus>{close}</button>
+    </form>
+  </dialog>
+</div>
+
+<script>
+  const narrow = matchMedia("(max-width: 62rem)");
+
+  for (const rail of document.querySelectorAll("[data-mobile-rail]")) {
+    const opener = rail.querySelector<HTMLButtonElement>("[data-open-rail]");
+    const fallback = rail.querySelector<HTMLDetailsElement>("[data-rail-fallback]");
+    const content = rail.querySelector("[data-rail-content]");
+    const dialog = rail.querySelector("dialog");
+    if (!opener || !fallback || !content || !dialog || !dialog.showModal) continue;
+
+    dialog.append(content);
+    fallback.hidden = true;
+    opener.hidden = false;
+
+    let target: HTMLElement | null = null;
+    opener.addEventListener("click", () => {
+      target = null;
+      dialog.showModal();
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target !== dialog) return;
+      const { left, right, top, bottom } = dialog.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      if (target) target.focus({ preventScroll: true });
+      else if (narrow.matches) opener.focus();
+    });
+    narrow.addEventListener("change", () => {
+      if (!narrow.matches && dialog.open) dialog.close();
+    });
+
+    for (const link of dialog.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
+      link.addEventListener("click", () => {
+        target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+        target?.setAttribute("tabindex", "-1");
+        dialog.close();
+      });
+    }
+  }
+</script>

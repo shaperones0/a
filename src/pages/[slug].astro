@@ -1,0 +1,21 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import ArticleLayout from "../layouts/ArticleLayout.astro";
+import { getLibrary } from "../lib/library";
+
+export const getStaticPaths = (async () => {
+  const { articles, groupByArticle } = await getLibrary();
+  return articles.map((article) => ({
+    params: { slug: article.data.slug },
+    props: { article, group: groupByArticle.get(article.data.id) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { article, group } = Astro.props;
+const { Content, headings } = await render(article);
+---
+
+<ArticleLayout {article} {group} {headings}>
+  <Content />
+</ArticleLayout>

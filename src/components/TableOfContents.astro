@@ -1,0 +1,21 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+  label: string;
+}
+
+const { headings, label } = Astro.props;
+---
+
+<nav aria-label={label} class="reading-nav toc">
+  <p class="rail-title">{label}</p>
+  <ul>
+    {headings.map(({ depth, slug, text }) => (
+      <li style={`--heading-level: ${Math.max(0, Math.min(depth - 2, 3))}`}>
+        <a href={`#${encodeURIComponent(slug)}`}>{text}</a>
+      </li>
+    ))}
+  </ul>
+</nav>

@@ -1,0 +1,30 @@
+---
+import type { Group } from "../lib/library";
+import { articlePath } from "../lib/site";
+
+interface Props {
+  label: string;
+  currentId: string;
+  group: Group;
+}
+
+const { currentId, label, group } = Astro.props;
+---
+
+<nav aria-label={label} class="reading-nav">
+  <p class="rail-title" lang={group.lang}>{group.title}</p>
+  {group.chapters.map((chapter) => (
+    <div>
+      <p class="chapter-title">{chapter.title}</p>
+      <ul>
+        {chapter.articles.map(({ data }) => (
+          <li>
+            <a href={articlePath(data.slug)} lang={data.lang} aria-current={data.id === currentId ? "page" : undefined}>
+              {data.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</nav>

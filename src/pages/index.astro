@@ -1,0 +1,28 @@
+---
+import ArticleList from "../components/ArticleList.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { getLibrary } from "../lib/library";
+import { sitePath } from "../lib/site";
+
+const { groups, ungrouped } = await getLibrary();
+---
+
+<SiteLayout title="Articles" description="Articles and worked examples." path={sitePath()}>
+  <main id="main-content" class="library" tabindex="-1">
+    <header class="library-header">
+      <h1>Articles</h1>
+    </header>
+    {groups.map((group) => (
+      <section class="library-group">
+        <h2 lang={group.lang}>{group.title}</h2>
+        {group.chapters.map((chapter) => (
+          <section>
+            <h3>{chapter.title}</h3>
+            <ArticleList articles={chapter.articles} />
+          </section>
+        ))}
+      </section>
+    ))}
+    {ungrouped.length > 0 && <ArticleList articles={ungrouped} />}
+  </main>
+</SiteLayout>

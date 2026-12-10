@@ -1,0 +1,92 @@
+---
+import "@fontsource-variable/literata/standard.css";
+import "@fontsource-variable/literata/standard-italic.css";
+import "../styles/site.css";
+import { SITE_NAME } from "../../site.config.mjs";
+import { labelsFor, sitePath } from "../lib/site";
+
+interface Props {
+  title: string;
+  lang?: string;
+  description?: string;
+  path?: string;
+  socialImage?: string;
+  type?: "website" | "article";
+}
+
+const { title, lang = "en", description = title, path, socialImage, type = "website" } = Astro.props;
+const labels = labelsFor(lang);
+const fullTitle = `${title} · ${SITE_NAME}`;
+const canonical = path === undefined ? undefined : new URL(path, Astro.site).href;
+const image = socialImage && new URL(socialImage, new URL(sitePath(), Astro.site)).href;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{fullTitle}</title>
+    {canonical && (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:type" content={type} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:site_name" content={SITE_NAME} />
+        {image && <meta property="og:image" content={image} />}
+      </>
+    )}
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem("a:theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {
+        // The system preference still applies when storage is unavailable.
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{labels.skip}</a>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="site-mark" href={sitePath()} aria-label={labels.articles}>{SITE_NAME}</a>
+        <a class="site-library-link" href={sitePath()} aria-current={path === sitePath() ? "page" : undefined}>
+          {labels.articles}
+        </a>
+        <label class="theme-setting" hidden>
+          <span>{labels.theme}</span>
+          <select aria-label={labels.theme} data-theme-select>
+            <option value="system">{labels.system}</option>
+            <option value="light">{labels.light}</option>
+            <option value="dark">{labels.dark}</option>
+          </select>
+        </label>
+      </div>
+    </header>
+    <slot />
+    <script>
+      const themeSelect = document.querySelector<HTMLSelectElement>("[data-theme-select]");
+
+      if (themeSelect) {
+        const root = document.documentElement;
+        themeSelect.value = root.dataset.theme ?? "system";
+        themeSelect.closest("label")!.hidden = false;
+        themeSelect.addEventListener("change", () => {
+          const theme = themeSelect.value;
+          if (theme === "system") delete root.dataset.theme;
+          else root.dataset.theme = theme;
+
+          try {
+            if (theme === "system") localStorage.removeItem("a:theme");
+            else localStorage.setItem("a:theme", theme);
+          } catch {
+            // The chosen theme applies to the current page even without storage.
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

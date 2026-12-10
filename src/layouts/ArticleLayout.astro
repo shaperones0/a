@@ -1,0 +1,78 @@
+---
+import type { MarkdownHeading } from "astro";
+import GroupNav from "../components/GroupNav.astro";
+import MobileRail from "../components/MobileRail.astro";
+import TableOfContents from "../components/TableOfContents.astro";
+import type { Article, Group } from "../lib/library";
+import { articlePath, labelsFor } from "../lib/site";
+import SiteLayout from "./SiteLayout.astro";
+
+interface Props {
+  article: Article;
+  group?: Group;
+  headings: MarkdownHeading[];
+}
+
+const { article, group, headings } = Astro.props;
+const { id, title, slug, lang, summary, socialImage } = article.data;
+const labels = labelsFor(lang);
+const entries = group?.chapters.flatMap((chapter) => chapter.articles) ?? [];
+const index = entries.findIndex(({ data }) => data.id === id);
+const previous = index > 0 ? entries[index - 1] : undefined;
+const next = index >= 0 ? entries[index + 1] : undefined;
+const contents = headings.filter(({ depth }) => depth > 1);
+---
+
+<SiteLayout title={title} description={summary} lang={lang} path={articlePath(slug)} type="article" socialImage={socialImage}>
+  <div class="mobile-rails">
+    {group && (
+      <MobileRail id="mobile-navigation" label={labels.navigation} side="left" close={labels.close}>
+        <GroupNav label={labels.navigation} currentId={id} group={group} />
+      </MobileRail>
+    )}
+    {contents.length > 0 && (
+      <MobileRail id="mobile-contents" label={labels.contents} side="right" close={labels.close}>
+        <TableOfContents headings={contents} label={labels.contents} />
+      </MobileRail>
+    )}
+  </div>
+  <div class="reading-layout">
+    {group && (
+      <aside class="article-rail group-rail">
+        <GroupNav label={labels.navigation} currentId={id} group={group} />
+      </aside>
+    )}
+    <main id="main-content" tabindex="-1">
+      <article class="article">
+        <header class="article-header">
+          <h1>{title}</h1>
+          {summary && <p>{summary}</p>}
+        </header>
+        <div class="article-body">
+          <slot />
+        </div>
+      </article>
+      {(previous || next) && (
+        <nav class="article-neighbors" aria-label={labels.neighbors}>
+          {previous && (
+            <a href={articlePath(previous.data.slug)} rel="prev">
+              <span>{labels.previous}</span>
+              <strong lang={previous.data.lang}>{previous.data.title}</strong>
+            </a>
+          )}
+          {next && (
+            <a href={articlePath(next.data.slug)} rel="next">
+              <span>{labels.next}</span>
+              <strong lang={next.data.lang}>{next.data.title}</strong>
+            </a>
+          )}
+        </nav>
+      )}
+    </main>
+    {contents.length > 0 && (
+      <aside class="article-rail toc-rail">
+        <TableOfContents headings={contents} label={labels.contents} />
+      </aside>
+    )}
+  </div>
+</SiteLayout>
